@@ -1,0 +1,14 @@
+{
+  "injured_player": "Stephen Curry",
+  "games_before_injury": 41,
+  "win_rate_before": 0.585,
+  "injury_impact": {
+    "team_perf_before": 43.734931199109525,
+    "team_perf_after": 37.737215852669806,
+    "delta_perf_pct": -13.71378708505168
+  },
+  "optimal_grid": {
+    "cost": 0.0,
+    "q_value": 4343.077368895023
+  }
+}
