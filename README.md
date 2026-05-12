@@ -27,22 +27,37 @@ We selected the **Golden State Warriors** as the representative franchise and bu
 
 ## 2. The framework at a glance
 
-```
-                    ┌────────────────────────────────────────┐
-                    │   Master Objective:   max Q(I)         │
-                    │   = w₁ · Π(I)  +  w₂ · V(I)            │
-                    │   (Net Profit + Team Value)            │
-                    └──────────────────┬─────────────────────┘
-                                       │
-        ┌──────────────────────────────┼──────────────────────────────┐
-        ▼                              ▼                              ▼
-  Roster decisions             Commercial decisions          Risk / shock response
-  ─────────────────           ──────────────────────         ─────────────────────
-  • PCA-based PVI             • RL ticket pricing            • Injury TP-cascade
-  • Monte-Carlo draft /         (Q-Learning, $413M rev)      • Trade-cost
-    FA / trade simulator       • Expansion W-function          optimisation
-  • CVaR-aware ROI              (spatial decay × market       • Curry case study
-    selection                    × competition kernel)
+```mermaid
+flowchart TB
+    Q["<b>Master objective</b><br/>max Q(I) = w₁·Π(I) + w₂·V(I)<br/><i>Net Profit + Team Value</i>"]:::master
+
+    subgraph ROSTER ["Roster decisions"]
+        direction TB
+        PCA["<b>PCA-based PVI</b><br/>13 per-minute features → 4 PCs"]:::roster
+        MC["<b>Monte-Carlo draft / FA / trade</b><br/>E[ΔV], CVaR₁₀%, Pr(feasible)"]:::roster
+        CVAR["<b>CVaR-aware ROI selection</b><br/>Optimal hybrid: 20–30% slack → FA"]:::roster
+    end
+
+    subgraph COMMERCIAL ["Commercial decisions"]
+        direction TB
+        RL["<b>RL ticket pricing</b><br/>Q-Learning · 41 home games<br/><b>$413.67M (+123.4%, 100% sell-out)</b>"]:::comm
+        WFUNC["<b>Expansion W-function</b><br/>spatial × market × competition kernel<br/>Vegas 0.615 / Seattle 0.023"]:::comm
+    end
+
+    subgraph SHOCK ["Risk / shock response"]
+        direction TB
+        TP["<b>Injury TP-cascade</b><br/>PVI → TP → Win-rate → Revenue → V"]:::shock
+        TRADE["<b>Trade-cost optimiser</b><br/>Curry-out: $14.24M trade restores Q"]:::shock
+    end
+
+    Q --> ROSTER
+    Q --> COMMERCIAL
+    Q --> SHOCK
+
+    classDef master fill:#1F3864,stroke:#1F3864,color:#ffffff,stroke-width:2px
+    classDef roster fill:#DCEAF7,stroke:#2F5496,color:#1F3864
+    classDef comm   fill:#DAE9D6,stroke:#548235,color:#1F3864
+    classDef shock  fill:#FBE4D5,stroke:#C55A11,color:#1F3864
 ```
 
 | # | Module | Role | Headline result |
@@ -98,7 +113,7 @@ Files:
   * `models/win_rate.py` — TP → win-rate mapping
   * `agents/integrated_injury_model.py` — couples the Q-model with the injury layer
 
-📚 Design note: [`docs/q_model_architecture.docx`](docs/q_model_architecture.docx)
+📚 Design note (Chinese): [`docs/q_model_architecture.md`](docs/q_model_architecture.md) · [original docx](docs/q_model_architecture.docx)
 
 ### Module 2 — Player Acquisition  ·  `code/02_player_acquisition/`
 
@@ -117,7 +132,7 @@ Monte-Carlo simulator with `N_sim` runs reports `E[ΔV]`, `Std(ΔV)`, `CVaR_10%`
   <img src="figures/02_feasibility.png" width="49%"/>
 </p>
 
-📚 Design note: [`docs/task2a_player_acquisition.docx`](docs/task2a_player_acquisition.docx)
+📚 Design note (Chinese): [`docs/task2a_player_acquisition.md`](docs/task2a_player_acquisition.md) · [original docx](docs/task2a_player_acquisition.docx)
 
 ### Module 3 — League Expansion (W-function)  ·  `code/03_expansion_w_function/`
 
@@ -182,7 +197,7 @@ Three-step propagation chain:
 
 Numbers reproduced by `code/05_injury_response/main.py`. Sensitivity to (α, β) preference weights is tabulated in the paper §8 and the README of the module.
 
-📚 Design note: [`docs/task2b_injury_response.docx`](docs/task2b_injury_response.docx)
+📚 Design note (Chinese): [`docs/task2b_injury_response.md`](docs/task2b_injury_response.md) · [original docx](docs/task2b_injury_response.docx)
 
 ### Module 0 — Player Pool & PCA  ·  `code/00_player_pool/`
 
